@@ -32,6 +32,10 @@
   <uses-permission android:name="android.car.permission.CAR_DISPLAY_IN_CLUSTER" />
   <uses-permission android:name="android.car.permission.CAR_NAVIGATION_MANAGER" />
 
+  <!-- Required for MapLibre to load map tiles -->
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
   <queries>
     <provider android:authorities="androidx.car.app.connection"
         tools:replace="android:authorities"/>

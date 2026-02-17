@@ -3,7 +3,6 @@ plugins {
     id 'dagger.hilt.android.plugin'
     id 'org.jetbrains.kotlin.android'
     id 'kotlin-kapt'
-
 }
 
 android {
@@ -31,14 +30,38 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    flavorDimensions = ["map"]
+    
+    productFlavors {
+        stub {
+            dimension "map"
+            // Default flavor - uses existing stub implementation
+        }
+        
+        maplibre {
+            dimension "map"
+            // Real map implementation using MapLibre Native Android
+        }
+    }
+
     sourceSets {
         main {
             res.srcDirs = [
                     'src/main/java/com/android/car/templates/host/res',
-                    'src/main/java/com/android/car/templates/host/view/widgets/maps/res',
-
                     'src/main/java/com/android/car/templates/host/di/res',
             ]
+        }
+        stub {
+            java.srcDirs = ['src/stub/java']
+            res.srcDirs = ['src/stub/res']
+        }
+        maplibre {
+            java.srcDirs = ['src/maplibre/java']
+            res.srcDirs = ['src/maplibre/res']
         }
     }
 }
@@ -47,18 +70,22 @@ dependencies {
     implementation "androidx.car.app:app:1.2.0-beta02"
     implementation 'com.google.guava:guava:30.1.1-jre'
 
-    implementation 'androidx.appcompat:appcompat:1.4.1'
-    implementation 'com.google.android.material:material:1.5.0'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
     implementation project(path: ':app:renderer')
     implementation project(path: ':app:apphost')
     testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.3'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.0")
-
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     implementation "com.google.dagger:hilt-android:2.52"
     kapt 'com.google.dagger:hilt-compiler:2.52'
     runtimeOnly 'androidx.asynclayoutinflater:asynclayoutinflater:1.0.0'
 
+    // MapLibre Native Android - only for maplibre flavor
+    maplibreImplementation 'org.maplibre.gl:android-sdk:11.5.2'
+    maplibreImplementation 'org.maplibre.gl:android-plugin-annotation-v9:3.0.0'
+    maplibreImplementation 'com.mapbox.mapboxsdk:mapbox-android-gestures:0.8.0'
 }
