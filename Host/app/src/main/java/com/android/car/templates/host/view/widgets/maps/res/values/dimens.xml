@@ -21,4 +21,12 @@
        See https://developers.google.com/maps/documentation/android-sdk/views. -->
   <item name="map_max_zoom_level" format="float" type="dimen">17</item>
   <dimen name="map_text_size">40sp</dimen>
+
+  <!-- OpenStreetMap specific dimensions -->
+  <item name="osm_min_zoom_level" format="float" type="dimen">3.0</item>
+  <item name="osm_default_zoom_level" format="float" type="dimen">15.0</item>
+  <item name="osm_max_zoom_level" format="float" type="dimen">17.0</item>
+  <dimen name="osm_marker_anchor_x">12dp</dimen>
+  <dimen name="osm_marker_anchor_y">36dp</dimen>
+  <dimen name="osm_camera_padding">50dp</dimen>
 </resources>

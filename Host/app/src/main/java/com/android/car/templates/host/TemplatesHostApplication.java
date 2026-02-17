@@ -16,9 +16,48 @@
 package com.android.car.templates.host;
 
 import android.app.Application;
+import android.preference.PreferenceManager;
+import java.io.File;
+import org.osmdroid.config.Configuration;
 
 import dagger.hilt.android.HiltAndroidApp;
 
 /** This application class mark the whole application as Hilt application */
 @HiltAndroidApp
-public class TemplatesHostApplication extends Application {}
+public class TemplatesHostApplication extends Application {
+  
+  @Override
+  public void onCreate() {
+    super.onCreate();
+    
+    // Configure osmdroid for OpenStreetMap support
+    if (BuildConfig.USE_OSM_MAPS) {
+      initializeOsmdroid();
+    }
+  }
+  
+  /**
+   * Initialize osmdroid configuration for map tile caching and user agent.
+   * This ensures proper tile downloads and storage in app-specific cache directory.
+   */
+  private void initializeOsmdroid() {
+    // Load osmdroid configuration
+    Configuration.getInstance().load(this, PreferenceManager.getDefaultSharedPreferences(this));
+    
+    // Set user agent for tile requests (required by OSM usage policy)
+    Configuration.getInstance().setUserAgentValue(getPackageName());
+    
+    // Configure tile cache in app-specific directory (no permission needed on API 29+)
+    File osmBaseDir = new File(getCacheDir(), "osmdroid");
+    Configuration.getInstance().setOsmdroidBasePath(osmBaseDir);
+    
+    File osmTileCache = new File(osmBaseDir, "tiles");
+    Configuration.getInstance().setOsmdroidTileCache(osmTileCache);
+    
+    // Limit cache size to 100MB to prevent excessive storage usage
+    Configuration.getInstance().setTileFileSystemCacheMaxBytes(100L * 1024 * 1024);
+    
+    // Enable tile expiration (tiles older than 30 days will be re-downloaded)
+    Configuration.getInstance().setExpirationExtendedDuration(30L * 24 * 60 * 60 * 1000);
+  }
+}

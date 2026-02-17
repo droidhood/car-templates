@@ -253,6 +253,18 @@ public class PlaceListMapTemplatePresenter extends AbstractTemplatePresenter {
       mMapContainer.setId(R.id.map_container);
       mRootView.addView(mMapContainer, 0);
 
+      // Set explicit size to match root view dimensions
+      // This prevents the map from being accidentally resized by layout calculations
+      mMapContainer.post(() -> {
+        if (mMapContainer != null && mRootView != null) {
+          ViewGroup.LayoutParams params = mMapContainer.getLayoutParams();
+          params.width = mRootView.getWidth();
+          params.height = mRootView.getHeight();
+          mMapContainer.setLayoutParams(params);
+          mMapContainer.requestLayout();
+        }
+      });
+
       // Update the new MapView's lifecycle events to match this presenter's, as that is
       // required for the map instance to be initiated and shown.
       mMapContainer.getLifecycleRegistry().setCurrentState(lifecycle.getCurrentState());
@@ -294,6 +306,36 @@ public class PlaceListMapTemplatePresenter extends AbstractTemplatePresenter {
     }
   }
 
+  /**
+   * Updates the map container's explicit dimensions to match the root view.
+   * This ensures the map stays full-screen even when layout recalculations occur.
+   */
+  private void updateMapContainerSize() {
+    AbstractMapViewContainer container = mMapContainer;
+    if (container != null && mRootView != null) {
+      int width = mRootView.getWidth();
+      int height = mRootView.getHeight();
+      
+      android.util.Log.d("PlaceListMapPresenter", "updateMapContainerSize: rootView=" + width + "x" + height);
+      
+      if (width > 0 && height > 0) {
+        ViewGroup.LayoutParams params = container.getLayoutParams();
+        if (params != null) {
+          android.util.Log.d("PlaceListMapPresenter", "Current container params: " + params.width + "x" + params.height);
+          
+          if (params.width != width || params.height != height) {
+            params.width = width;
+            params.height = height;
+            container.setLayoutParams(params);
+            container.requestLayout();
+            
+            android.util.Log.d("PlaceListMapPresenter", "Updated container params to: " + width + "x" + height);
+          }
+        }
+      }
+    }
+  }
+
   @SuppressLint("InflateParams")
   @SuppressWarnings({"methodref.receiver.bound.invalid", "nullness"})
   private PlaceListMapTemplatePresenter(
@@ -319,6 +361,10 @@ public class PlaceListMapTemplatePresenter extends AbstractTemplatePresenter {
     // for the insets when adjusting zoom levels to show all the place markers.
     mGlobalLayoutListener =
         () -> {
+          // Update map container size to match root view
+          // This prevents the map from shrinking when layout recalculates
+          updateMapContainerSize();
+          
           Rect safeAreaInset = new Rect();
           // The content container is always visible so just use its right.
           safeAreaInset.left = mCardContainer.getRight();
@@ -328,6 +374,11 @@ public class PlaceListMapTemplatePresenter extends AbstractTemplatePresenter {
                   : mRootView.getTop() + mRootView.getPaddingTop();
           safeAreaInset.bottom = mRootView.getBottom() - mRootView.getPaddingBottom();
           safeAreaInset.right = mRootView.getRight() - mRootView.getPaddingRight();
+          
+          android.util.Log.d("PlaceListMapPresenter", "setVisibleArea: left=" + safeAreaInset.left 
+              + ", top=" + safeAreaInset.top + ", right=" + safeAreaInset.right 
+              + ", bottom=" + safeAreaInset.bottom);
+          
           templateContext.getSurfaceInfoProvider().setVisibleArea(safeAreaInset);
         };
   }
